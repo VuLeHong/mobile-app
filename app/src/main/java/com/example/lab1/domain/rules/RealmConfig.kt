@@ -49,9 +49,9 @@ enum class RealmConfig(
             OrbRequirement(OrbType.GREEN, 5)
         ),
         gachaPool = mapOf(
-            OrbType.YELLOW to 50,
-            OrbType.GREEN to 30,
-            OrbType.BLUE to 20
+            OrbType.YELLOW to 20,
+            OrbType.GREEN to 50,
+            OrbType.BLUE to 30,
         ),
         auraSymbol = R.drawable.blossom_aura,
         auraName = "blossom_aura",
@@ -63,15 +63,13 @@ enum class RealmConfig(
         realmName = "NASCENT_SOUL",
         xpRequired = 16200,
         orbRequirements = listOf(
-            OrbRequirement(OrbType.PURPLE, 4),
-            OrbRequirement(OrbType.BLUE, 5),
-            OrbRequirement(OrbType.GREEN, 5)
+            OrbRequirement(OrbType.BLUE, 3),
+            OrbRequirement(OrbType.GREEN, 7)
         ),
         gachaPool = mapOf(
-            OrbType.YELLOW to 25,
-            OrbType.GREEN to 25,
-            OrbType.BLUE to 30,
-            OrbType.PURPLE to 20
+            OrbType.GREEN to 35,
+            OrbType.BLUE to 35,
+            OrbType.PURPLE to 30
         ),
         auraSymbol = R.drawable.cosmo_aura,
         auraName = "cosmo_aura",
@@ -83,16 +81,13 @@ enum class RealmConfig(
         realmName = "SPIRIT_TRANSFORMATION",
         xpRequired = 28200,
         orbRequirements = listOf(
-            OrbRequirement(OrbType.RED, 4),
-            OrbRequirement(OrbType.BLUE, 10),
-            OrbRequirement(OrbType.PURPLE, 6)
+            OrbRequirement(OrbType.PURPLE, 3),
+            OrbRequirement(OrbType.BLUE, 6),
+            OrbRequirement(OrbType.GREEN, 10)
         ),
         gachaPool = mapOf(
-            OrbType.YELLOW to 20,
-            OrbType.GREEN to 20,
-            OrbType.BLUE to 20,
-            OrbType.PURPLE to 20,
-            OrbType.RED to 20
+            OrbType.BLUE to 50,
+            OrbType.PURPLE to 50,
         ),
         auraSymbol = R.drawable.prosperity_aura,
         auraName = "prosperity_aura",

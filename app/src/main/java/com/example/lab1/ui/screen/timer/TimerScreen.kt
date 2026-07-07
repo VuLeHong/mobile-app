@@ -32,54 +32,48 @@ fun TimerScreen(
     vm: MainViewModel,
     onBack: () -> Unit
 ) {
-    var hour by remember { mutableIntStateOf(0) }
-    var minute by remember { mutableIntStateOf(25) }
+    var minute by remember { mutableIntStateOf(0) }
+    var second by remember { mutableIntStateOf(30) }
 
     // ================= LOGIC =================
 
     fun increaseMinute() {
-        if (hour == 5 && minute == 59) return
-
-        minute += 1
-
-        if (minute >= 60) {
-            minute = 0
-            hour = (hour + 1).coerceAtMost(5)
+        if (minute < 59) {
+            minute++
         }
     }
 
     fun decreaseMinute() {
-        if (hour == 0 && minute <= 1) {
-            minute = 1
-            return
+        if (minute > 0) {
+            minute--
         }
+    }
 
-        minute -= 1
+    fun increaseSecond() {
+        second++
 
-        if (minute < 0) {
-            if (hour > 0) {
-                hour -= 1
-                minute = 59
+        if (second >= 60) {
+            second = 0
+
+            if (minute < 59) {
+                minute++
             } else {
-                minute = 1
+                minute = 59
+                second = 59
             }
         }
     }
 
-    fun increaseHour() {
-        if (hour < 5) hour += 1
-    }
-
-    fun decreaseHour() {
-        if (hour > 0) {
-            hour -= 1
-            if (hour == 0 && minute == 0) {
-                minute = 1
-            }
+    fun decreaseSecond() {
+        if (second > 0) {
+            second--
+        } else if (minute > 0) {
+            minute--
+            second = 59
         }
     }
 
-    val totalMinutes = hour * 60 + minute
+    val totalSeconds = minute * 60 + second
 
     // ================= UI =================
 
@@ -131,9 +125,9 @@ fun TimerScreen(
             ) {
 
                 TimeColumn(
-                    value = hour,
-                    onIncrease = { increaseHour() },
-                    onDecrease = { decreaseHour() }
+                    value = minute,
+                    onIncrease = { increaseMinute() },
+                    onDecrease = { decreaseMinute() }
                 )
 
                 Spacer(Modifier.width(12.dp))
@@ -147,9 +141,9 @@ fun TimerScreen(
                 Spacer(Modifier.width(12.dp))
 
                 TimeColumn(
-                    value = minute,
-                    onIncrease = { increaseMinute() },
-                    onDecrease = { decreaseMinute() }
+                    value = second,
+                    onIncrease = { increaseSecond() },
+                    onDecrease = { decreaseSecond() }
                 )
             }
 
@@ -161,8 +155,8 @@ fun TimerScreen(
                     .padding(bottom = 48.dp)
                     .fillMaxWidth(0.8f)
                     .clickable {
-                        if (totalMinutes == 0) return@clickable
-                        vm.startSession(totalMinutes * 60L)
+                        if (totalSeconds == 0) return@clickable
+                        vm.startSession(totalSeconds.toLong())
                         onBack()
                     },
                 contentScale = ContentScale.Fit

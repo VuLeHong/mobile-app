@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -43,6 +44,10 @@ fun MainScreen(
     val startTime by vm.startTime.collectAsState()
     val reward by vm.reward.collectAsState()
     var showStopConfirm by remember { mutableStateOf(false) }
+    val canBreakthrough by vm.canBreakthrough.collectAsState()
+    LaunchedEffect(Unit) {
+        vm.loadBreakthrough()
+    }
 
     if (character == null) return
 
@@ -64,7 +69,9 @@ fun MainScreen(
             modifier = Modifier.fillMaxSize(),
             onNavigateToInventory,
             onNavigateToHistory,
-            onNavigateToRealmBreak
+            onNavigateToRealmBreak,
+            canBreakthrough
+
         )
         if (isMeditating) {
             KeepScreenOn()
@@ -156,7 +163,13 @@ fun ExpBar(
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Text(realmName, fontSize = 24.sp, fontFamily = pixelify, color = Color(0xFFFFD700))
-            Text("$current / $required", fontSize = 12.sp, fontFamily = jersey20, color = Color.White)
+            if(required > 0) {
+                Text("$current / $required", fontSize = 12.sp, fontFamily = jersey20, color = Color.White)
+
+            }
+            else{
+                Text("$current / MAX", fontSize = 12.sp, fontFamily = jersey20, color = Color.White)
+            }
         }
 
         Spacer(Modifier.height(6.dp))
@@ -182,7 +195,8 @@ fun TopActions(
     modifier: Modifier = Modifier,
     onNavigateToInventory: () -> Unit,
     onNavigateToHistory: () -> Unit,
-    onNavigateToRealmBreak: () -> Unit
+    onNavigateToRealmBreak: () -> Unit,
+    canBreakthrough: Boolean
 ) {
     Box(modifier = modifier) {
 
@@ -205,15 +219,33 @@ fun TopActions(
             )
         }
 
-        Image(
-            painter = painterResource(R.drawable.realmbreak_btn),
-            contentDescription = null,
+        Box(
             modifier = Modifier
                 .align(Alignment.TopEnd)
                 .padding(top = 140.dp, end = 24.dp)
-                .size(70.dp)
-                .clickable{ onNavigateToRealmBreak() }
-        )
+        ) {
+
+            Image(
+                painter = painterResource(R.drawable.realmbreak_btn),
+                contentDescription = null,
+                modifier = Modifier
+                    .size(70.dp)
+                    .clickable { onNavigateToRealmBreak() }
+            )
+
+            if (canBreakthrough) {
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .offset(x = 3.dp, y = (-3).dp)
+                        .size(16.dp)
+                        .background(
+                            color = Color.Red,
+                            shape = CircleShape
+                        )
+                )
+            }
+        }
     }
 }
 
@@ -253,7 +285,7 @@ fun CharacterStage(
         Timer(
             modifier = Modifier
                 .align(Alignment.TopCenter)
-                .offset(y = (-60).dp),
+                .offset(y = (-70).dp),
             isRunning = isMeditating,
             totalSeconds = duration.toInt(),
             startTime = startTime,
@@ -273,7 +305,6 @@ fun Timer(
     val jersey20 = FontFamily(
         Font(R.font.jersey20, FontWeight.Normal)
     )
-
 
     var remaining by remember { mutableIntStateOf(totalSeconds) }
 
@@ -298,14 +329,14 @@ fun Timer(
         }
     }
 
-    val hours = remaining / 3600
-    val minutes = ((remaining % 3600) + 59) / 60
+    val minutes = remaining / 60
+    val seconds = remaining % 60
 
     val timeText = String.format(
         Locale.US,
         "%02d:%02d",
-        hours,
-        minutes
+        minutes,
+        seconds
     )
 
     Text(
@@ -362,7 +393,7 @@ fun RewardPopup(
         Box(
             modifier = Modifier
                 .fillMaxWidth(0.85f)
-                .aspectRatio(0.6f)
+                .aspectRatio(0.5f)
         ) {
 
             // ===== BG =====
@@ -416,7 +447,7 @@ fun RewardPopup(
                 }
 
 
-                Spacer(Modifier.height(24.dp))
+                Spacer(Modifier.height(20.dp))
 
                 if (!reward.isSuccess) {
                     Text(
@@ -483,8 +514,7 @@ fun RewardItemImage(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 10.dp),
-        horizontalArrangement = Arrangement.Center,
+            .padding(horizontal = 24.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
 

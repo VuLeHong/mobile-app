@@ -26,7 +26,8 @@ class CompleteSessionUseCase @Inject constructor(
         val character = characterRepo.getCharacter()!!
         val currentRealm = RealmConfig.fromOrdinal(character.realmOrdinal)
 
-        val sessionXp = (elapsedSeconds / 60)*3000.toInt()
+        val sessionXp =
+            ((elapsedSeconds / 30.0) * 3000).toInt()
 
         var droppedOrbs: List<OrbType> = emptyList()
         var penaltyDesc: String? = null
@@ -35,7 +36,7 @@ class CompleteSessionUseCase @Inject constructor(
 
             val updatedExp = character.exp + sessionXp
 
-            if (elapsedSeconds >= 60) {
+            if (elapsedSeconds >= 10) {
 
                 val orbCount = (5..6).random()
                 val orbs = mutableListOf<OrbType>()

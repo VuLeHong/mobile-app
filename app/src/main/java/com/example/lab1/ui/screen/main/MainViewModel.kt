@@ -58,6 +58,15 @@ class MainViewModel @Inject constructor(
     private val _breakthroughInfo = MutableStateFlow<BreakthroughInfo?>(null)
     val breakthroughInfo: StateFlow<BreakthroughInfo?> = _breakthroughInfo
 
+    val canBreakthrough: StateFlow<Boolean> =
+        breakthroughInfo
+            .map { it?.canBreak == true }
+            .stateIn(
+                viewModelScope,
+                SharingStarted.WhileSubscribed(5000),
+                false
+            )
+
     val expUi: StateFlow<ExpUi> = character.map { char ->
         char ?: return@map ExpUi(0, 1, 0f)
 
@@ -72,7 +81,12 @@ class MainViewModel @Inject constructor(
 
         val progress = (current.toFloat() / required)
             .coerceIn(0f, 1f)
+        if (nextRealm == null) {
+            ExpUi(current, 0, 1f)
+        }
+        else {
 
+        }
         ExpUi(current, required, progress)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), ExpUi(0,1,0f))
 
@@ -173,7 +187,7 @@ class MainViewModel @Inject constructor(
     }
 
     fun loadBreakthrough() {
-        if (_breakthroughInfo.value != null) return
+//        if (_breakthroughInfo.value != null) return
         viewModelScope.launch {
             _breakthroughInfo.value = breakthroughUseCase.getBreakthroughInfo()
         }

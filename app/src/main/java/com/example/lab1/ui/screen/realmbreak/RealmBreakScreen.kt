@@ -45,12 +45,10 @@ fun RealmBreakScreen(
     val currentXp = expUi.current
     val requiredXp = expUi.required
 
-    // 🔥 current realm (QUAN TRỌNG)
     val currentRealm = character?.let {
         RealmConfig.fromOrdinal(it.realmOrdinal)
     }
 
-    // 🔥 drop rate từ CURRENT REALM
     val dropRates = currentRealm
         ?.gachaPool
         ?.toRatePercent()
